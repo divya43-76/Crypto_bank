@@ -2,23 +2,52 @@
 {% block content %}
 
 <div class="row">
-  <div class="col-md-4 offset-md-4 mt-5">
-    <form method="post">
-      {% csrf_token %}
-      <h2 class="text-center mb-4">Login</h2>
-      {% if error %}
-        <div class="alert alert-danger">{{ error }}</div>
-      {% endif %}
-      <div class="form-group">
-        <label for="username">Username:</label>
-        <input type="text" class="form-control" id="username" name="username">
+  <div class="col-md-6 offset-md-3 mt-5">
+    <div class="card">
+      <div class="card-header bg-danger text-white">
+        <h4>🔴 Vulnerable Login (SQL Injection Demo)</h4>
       </div>
-      <div class="form-group">
-        <label for="password">Password:</label>
-        <input type="password" class="form-control" id="password" name="password">
+      <div class="card-body">
+        <p class="text-muted">This login is intentionally vulnerable to SQL injection attacks for educational purposes.</p>
+        
+        <form method="post">
+          {% csrf_token %}
+          {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+          {% endif %}
+          <div class="form-group mb-3">
+            <label for="username">Username:</label>
+            <input type="text" class="form-control" id="username" name="username">
+          </div>
+          <div class="form-group mb-3">
+            <label for="password">Password:</label>
+            <input type="password" class="form-control" id="password" name="password">
+          </div>
+          <button type="submit" class="btn btn-danger btn-block">Login (Vulnerable)</button>
+        </form>
+        
+        {% if sql_query %}
+          <div class="mt-4">
+            <h5>Executed SQL Query:</h5>
+            <div class="alert alert-info">
+              <pre>{{ sql_query }}</pre>
+            </div>
+            <p class="text-warning">
+              <strong>Try this attack:</strong> Enter username as <code>' OR '1'='1</code> (without quotes) and any password to bypass authentication.
+            </p>
+          </div>
+        {% endif %}
+        
+        <div class="mt-4">
+          <h6>OWASP Educational Notes:</h6>
+          <ul>
+            <li><strong>What is SQL Injection?</strong> SQL injection occurs when an attacker can insert malicious SQL code into a query, altering its logic.</li>
+            <li><strong>Why is it dangerous?</strong> Attackers can bypass authentication, extract sensitive data, modify database contents, or execute administrative operations.</li>
+            <li><strong>How to prevent it?</strong> Use parameterized queries, prepared statements, or ORM frameworks like Django's ORM. Never concatenate user input directly into SQL strings.</li>
+          </ul>
+        </div>
       </div>
-      <button type="submit" class="btn btn-primary2 btn-block mt-2">Login</button>
-    </form>
+    </div>
   </div>
 </div>
 

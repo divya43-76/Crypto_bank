@@ -7,8 +7,8 @@ WORKDIR /app
 # Copy the current directory contents into the container at /app
 COPY . /app
 
-# Install Django
-RUN pip install Django
+# Install Django and required packages
+RUN pip install Django bcrypt
 
 # Expose port 8000 for the Django app
 EXPOSE 8000

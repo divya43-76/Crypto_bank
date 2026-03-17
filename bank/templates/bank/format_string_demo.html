@@ -1,0 +1,81 @@
+{% extends "bank/base.html" %}
+{% block content %}
+
+<div class="row">
+  <div class="col-md-8 offset-md-2 mt-5">
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <h4>🔍 Format String Attack Demo</h4>
+      </div>
+      <div class="card-body">
+        <p class="text-muted">This simulation shows how format string vulnerabilities can leak sensitive memory contents.</p>
+        
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group mb-3">
+            <label for="format_string">Format String Input:</label>
+            <input type="text" class="form-control" id="format_string" name="format_string" placeholder="Try: %x %x %x %s">
+            <small class="form-text text-muted">Common format specifiers: %x (hex), %p (pointer), %s (string), %d (decimal)</small>
+          </div>
+          <button type="submit" class="btn btn-info btn-block">Execute Format String</button>
+        </form>
+        
+        {% if leaked_data %}
+          <div class="mt-4">
+            <div class="alert alert-danger">
+              <h5>🚨 MEMORY LEAK DETECTED!</h5>
+              <p>{{ explanation }}</p>
+              <h6>Leaked Memory Contents:</h6>
+              <div class="bg-dark text-danger p-3 rounded">
+                {% for data in leaked_data %}
+                  <div class="mb-2"><code>{{ data }}</code></div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% elif explanation %}
+          <div class="mt-4">
+            <div class="alert alert-success">
+              <p>{{ explanation }}</p>
+            </div>
+          </div>
+        {% endif %}
+        
+        <div class="mt-4">
+          <h6>How Format String Attacks Work:</h6>
+          <div class="bg-light p-3 rounded">
+            <p>When a vulnerable function like <code>printf(user_input)</code> is called:</p>
+            <ol>
+              <li>The format string is interpreted as format specifiers</li>
+              <li>Each %x reads 4 bytes from the stack as a hex value</li>
+              <li>%s treats a stack value as a memory address and prints the string there</li>
+              <li>Attackers can leak passwords, keys, or function pointers</li>
+            </ol>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <h6>Example Attack Payloads:</h6>
+          <ul>
+            <li><code>%x %x %x %x</code> - Leak stack contents as hex</li>
+            <li><code>%p %p %p %p</code> - Leak memory addresses</li>
+            <li><code>%s %s %s %s</code> - Leak strings from memory</li>
+            <li><code>%08x.%08x.%08x.%08x</code> - Formatted hex output</li>
+          </ul>
+        </div>
+        
+        <div class="mt-4">
+          <h6>OWASP Educational Notes:</h6>
+          <ul>
+            <li><strong>What is Format String Vulnerability?</strong> Occurs when user input is passed directly to format functions like printf() without proper format specification.</li>
+            <li><strong>Why is it dangerous?</strong> Attackers can read arbitrary memory contents, potentially extracting passwords, encryption keys, or sensitive application data.</li>
+            <li><strong>How to prevent it?</strong> Always use format strings explicitly: <code>printf("%s", user_input)</code> instead of <code>printf(user_input)</code>. Use safer alternatives like snprintf().</li>
+            <li><strong>Modern Protections:</strong> Compiler warnings and static analysis tools can detect potential format string vulnerabilities.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

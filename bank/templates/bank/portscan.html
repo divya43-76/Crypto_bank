@@ -1,0 +1,52 @@
+{% extends "bank/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Port Scanner Demo</h3>
+        </div>
+        <div class="card-body">
+          <p>Enter an IP address or hostname to scan common service ports.</p>
+          <form method="post" class="mb-4">
+            {% csrf_token %}
+            <div class="input-group">
+              <input type="text" class="form-control" name="target" placeholder="e.g. 127.0.0.1 or example.com" required value="{{ target }}">
+              <button type="submit" class="btn btn-primary">Scan</button>
+            </div>
+          </form>
+
+          {% if target %}
+            <h5>Results for: <code>{{ target }}</code></h5>
+            {% if open_ports %}
+              <table class="table table-striped mt-3">
+                <thead>
+                  <tr>
+                    <th>Port</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for port in open_ports %}
+                  <tr>
+                    <td>{{ port }}</td>
+                    <td class="text-success">OPEN</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <div class="alert alert-warning">No open ports were detected on {{ target }} (or host could not be reached).</div>
+            {% endif %}
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

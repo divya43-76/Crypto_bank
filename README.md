@@ -1,53 +1,114 @@
-# SQL Injection Demo - 'InsecureBank'
+# Cybersecurity Demonstration Suite - InsecureBank
 
-My final project built for cs4001, Offensive Security, taught by Sean Wagner.
+An educational platform demonstrating common cybersecurity vulnerabilities and attacks. Originally built as a final project for CS4001 Offensive Security course.
 
-This project, a simple banking app, is designed to demonstrate SQL injection vulnerabilities in a web app with unsanitized input fields that execute raw sql queries. It ships with a dockerfile so this project can be run on any machine with docker as a nicely packaged demo for someone wanting to experiment with this type of vulnerability.
+## Features
+
+### 🔴 SQL Injection Demonstrations
+- **Vulnerable Login**: Traditional SQL injection vulnerability with raw query execution
+- **Secure Login**: Demonstrates proper parameterized queries and secure authentication
+- **Banking System**: Original SQL injection vulnerable banking application
+
+### 💥 Memory Corruption Attacks
+- **Buffer Overflow Demo**: Simulates buffer overflow with stack corruption visualization
+- **Format String Attack Demo**: Shows memory leakage through format string vulnerabilities
+
+### 🌐 Network Attacks
+- **ARP Poisoning Simulation**: Educational demonstration of man-in-the-middle attacks
+
+## Educational Purpose
+
+Each demonstration includes:
+- Clear explanation of the vulnerability
+- Why the attack is dangerous
+- How attackers exploit it
+- Prevention techniques and best practices
+- OWASP educational notes
 
 ## What I Learned
-* A form input is vulnerable to SQL injection when we don't sanitize our inputs and execute raw SQL directly.
-* Depending on how the SQL is executed on the backend, an input field may only be vulnerable to modifying a single query (using statements like AND, OR), or multiple queries (separated by a semicolon to end a sql statement). This demo has been made as vulnerable as possible by allowing multiple sql statements to be executed at once.
-* The Django framework does a great job guarding against this type of vulnerability with its out-of-the-box login and registration forms. I had to go out of my way by making custom forms to create this vulnerability.
 
+### SQL Injection
+* Form inputs are vulnerable when unsanitized data executes raw SQL queries
+* Single vs. multi-statement injection depends on backend SQL execution
+* Django's ORM prevents injection, but raw SQL requires careful handling
 
-## Running the app locally
+### Memory Attacks
+* Buffer overflows can overwrite critical memory areas like return addresses
+* Format string vulnerabilities leak sensitive memory contents
+* Modern protections: ASLR, DEP, stack canaries
 
-Recommended method using Docker:
+### Network Attacks
+* ARP poisoning enables man-in-the-middle positions
+* Local network attacks can intercept traffic
+* Prevention: Network segmentation, ARP inspection, VPNs
 
-```
-docker build -t demo .
-docker run -p 8000:8000 demo
-```
+## Running the Application
 
-Alternative method without Docker:
-
-```
-python3 manage.py runserver
-```
-
-Dev server http://localhost:8000/
-
-## SQL Injections you can try (EASY):
-Enter a username into the login field followed by ' or '1'='1
-This will let you bypass the password and login as that user.
-
-```
-' or '1'='1
+### Recommended: Using Docker
+```bash
+docker build -t cybersecurity-demo .
+docker run -p 8000:8000 cybersecurity-demo
 ```
 
-## SQL Injections you can try (COMPLEX):
-Given that you have created two users, 'demo' and 'hackerman' for this example, paste the following into the username field. An error will be thrown, but the statement will still execute. This query will transfer the entire balance from account with username 'demo' to account 'hackerman'
+### Alternative: Local Development
+```bash
+# Install dependencies
+pip install django bcrypt
 
+# Run migrations
+python manage.py migrate
+
+# Start server
+python manage.py runserver
 ```
-'; UPDATE bank_bankaccount
-SET balance = balance + (SELECT balance FROM bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo'))
-WHERE owner_id = (SELECT id FROM auth_user WHERE username='hackerman');
 
-INSERT INTO bank_transaction (bank_account_id, amount, note, type, transaction_date)
-VALUES (
-  (SELECT id FROM bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='hackerman')),
-  (SELECT balance from bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo')),
-  'All of demo users money!',
+Visit: http://localhost:8000/
+
+## Attack Demonstrations
+
+### SQL Injection Examples
+
+**Easy Bypass:**
+```
+Username: ' or '1'='1
+Password: (anything)
+```
+
+**Complex Attack (Multi-statement):**
+Transfer balance between users 'demo' and 'hackerman':
+```
+'; UPDATE bank_bankaccount SET balance = balance + (SELECT balance FROM bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo')) WHERE owner_id = (SELECT id FROM auth_user WHERE username='hackerman'); UPDATE bank_bankaccount SET balance = 0 WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo'); SELECT * FROM auth_user WHERE username='
+```
+
+### Buffer Overflow
+Try entering more than 10 characters in the username field to see stack corruption.
+
+### Format String Attack
+Use specifiers like `%x %x %s` to leak memory contents.
+
+### ARP Poisoning
+Interactive simulation of network traffic interception.
+
+## Security Best Practices Demonstrated
+
+- ✅ Parameterized queries
+- ✅ Password hashing (bcrypt/PBKDF2)
+- ✅ Input validation
+- ✅ Bounds checking
+- ✅ Network security monitoring
+- ✅ Secure coding patterns
+
+## Disclaimer
+
+⚠️ **Educational Use Only**
+This application intentionally contains security vulnerabilities for demonstration purposes. Never deploy these patterns in production systems!
+
+## Technologies Used
+
+- Django Web Framework
+- SQLite Database
+- Bootstrap 5 UI
+- bcrypt for password hashing
   'Deposit',
   '0'
 );

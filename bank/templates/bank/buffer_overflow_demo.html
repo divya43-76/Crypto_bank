@@ -1,0 +1,73 @@
+{% extends "bank/base.html" %}
+{% block content %}
+
+<div class="row">
+  <div class="col-md-8 offset-md-2 mt-5">
+    <div class="card">
+      <div class="card-header bg-warning text-dark">
+        <h4>💥 Buffer Overflow Demo</h4>
+      </div>
+      <div class="card-body">
+        <p class="text-muted">This simulation demonstrates how buffer overflow vulnerabilities can corrupt memory and potentially allow code execution.</p>
+        
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group mb-3">
+            <label for="username">Username (Max 10 characters):</label>
+            <input type="text" class="form-control" id="username" name="username" maxlength="20" placeholder="Try entering more than 10 characters">
+            <small class="form-text text-muted">Buffer size limit: 10 bytes</small>
+          </div>
+          <button type="submit" class="btn btn-warning btn-block">Submit</button>
+        </form>
+        
+        {% if buffer_overflow %}
+          <div class="mt-4">
+            <div class="alert alert-danger">
+              <h5>🚨 BUFFER OVERFLOW DETECTED!</h5>
+              <pre class="bg-dark text-danger p-3">{{ stack_visualization }}</pre>
+              <p>{{ explanation }}</p>
+            </div>
+          </div>
+        {% elif buffer_content %}
+          <div class="mt-4">
+            <div class="alert alert-success">
+              <h5>✅ Safe Input</h5>
+              <pre class="bg-dark text-success p-3">{{ stack_visualization }}</pre>
+              <p>{{ explanation }}</p>
+            </div>
+          </div>
+        {% endif %}
+        
+        <div class="mt-4">
+          <h6>Memory Layout Visualization:</h6>
+          <div class="bg-light p-3 rounded">
+            <pre>
+Stack Frame:
++-------------------+
+| Local Variables   |
++-------------------+
+| Buffer (10 bytes) | ← Your input goes here
++-------------------+
+| Return Address    | ← Can be overwritten!
++-------------------+
+| Function Args     |
++-------------------+
+            </pre>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <h6>OWASP Educational Notes:</h6>
+          <ul>
+            <li><strong>What is Buffer Overflow?</strong> Occurs when a program writes more data to a buffer than it can hold, corrupting adjacent memory.</li>
+            <li><strong>Why is it dangerous?</strong> Attackers can overwrite return addresses to redirect execution flow, inject shellcode, or escalate privileges.</li>
+            <li><strong>How to prevent it?</strong> Use safe string functions (strncpy vs strcpy), bounds checking, address space layout randomization (ASLR), and stack canaries.</li>
+            <li><strong>Modern Protections:</strong> DEP (Data Execution Prevention), ASLR, and stack cookies help mitigate buffer overflow attacks.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

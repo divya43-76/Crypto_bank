@@ -1,0 +1,24 @@
+{% extends "bank/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="hero-image pt-3 pb-0">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="hero-text p-5">
+          <h1>Welcome to InsecureBank</h1>
+          <p>The most insecure bank in the world! You don't need to worry about security, because we don't either!</p>
+          <a class="btn btn-primary btn-lg me-2" href="{% url 'register' %}" role="button">Join</a>
+          <a class="btn btn-secondary btn-lg me-2" href="{% url 'login' %}" role="button">Log in</a>
+          <a class="btn btn-success btn-lg" href="{% url 'dashboard' %}" role="button">Explore Demos</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <img src="../static/bank/images/card.png" class="w-100 px-5" alt="Bank Card">
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

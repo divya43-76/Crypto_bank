@@ -86,55 +86,77 @@
 <div class="container">
   <div class="row p-5">
     <div class="col-md-8 mx-auto">
-      <h2>About InsecureBank</h2>
-      <p>InsecureBank is a web application created using Django, designed to showcase the potential danger of SQL Injection attacks. An application becomes vulnerable to such attacks when it fails to properly sanitize submitted data through its forms. Sanitization ensures that only the expected data types and values are allowed into the system, but without it, the application is unable to differentiate between valid and malicious data.</p>
-      <h2 class="mt-5">What is a SQL Injection Attack?</h2>
-      <p>SQL Injection is a type of security attack where an attacker injects malicious SQL code into the application, often via input fields. This can trick the application into executing unintended SQL commands and compromising the database, leading to data loss, data breaches, and even complete takeover of the system.</p>
-      <h2 class="mt-5">How Does a SQL Injection attack work?</h2>
-      <p>The attacker can use SQL Injection to extract sensitive data such as usernames, passwords, and credit card information or modify the database's contents, changing records, and inserting new data. This attack can occur when developers do not properly validate user inputs and trust that the data sent to the server is correct.</p>
-      <h2 class="mt-5">Conclusion</h2>
-      <p>Always sanitize your data! By ensuring all data inputs are properly sanitized before they are processed by the application, we can guard against this type of vulnerability.</p>
+      <h2>Cybersecurity Demonstration Suite</h2>
+      <p>InsecureBank is now a comprehensive cybersecurity education platform featuring multiple attack demonstrations. Learn about common vulnerabilities and how to prevent them.</p>
+      
+      <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-header bg-danger text-white">
+              <h5>🔴 SQL Injection Demos</h5>
+            </div>
+            <div class="card-body">
+              <p>Learn about SQL injection attacks and how to prevent them.</p>
+              <a href="{% url 'login' %}" class="btn btn-danger">Vulnerable Login</a>
+              <a href="{% url 'secure_login' %}" class="btn btn-success ms-2">Secure Login</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+              <h5>💥 Memory Attacks</h5>
+            </div>
+            <div class="card-body">
+              <p>Explore buffer overflow and format string vulnerabilities.</p>
+              <a href="{% url 'buffer_overflow_demo' %}" class="btn btn-warning">Buffer Overflow</a>
+              <a href="{% url 'format_string_demo' %}" class="btn btn-info ms-2">Format String</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-header bg-dark text-white">
+              <h5>🌐 Network Attacks</h5>
+            </div>
+            <div class="card-body">
+              <p>Understand man-in-the-middle attacks on local networks.</p>
+              <a href="{% url 'arp_poisoning_demo' %}" class="btn btn-dark">ARP Poisoning</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+              <h5>🏦 Banking Features</h5>
+            </div>
+            <div class="card-body">
+              <p>Try the original SQL injection vulnerable banking system.</p>
+              <a href="{% url 'register' %}" class="btn btn-primary">Register & Try Banking</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <h2 class="mt-5">About Cybersecurity Education</h2>
+      <p>This platform demonstrates common cybersecurity vulnerabilities that affect real-world applications. Each demo includes educational content explaining:</p>
+      <ul>
+        <li>What the vulnerability is</li>
+        <li>Why it's dangerous</li>
+        <li>How attackers exploit it</li>
+        <li>How to prevent it</li>
+      </ul>
+      
+      <div class="alert alert-info mt-4">
+        <h5>⚠️ Educational Purpose Only</h5>
+        <p>These demonstrations are for learning purposes only. Never implement these vulnerabilities in production systems!</p>
+      </div>
     </div>
-    <hr class="mt-5">
-    <div class="col-md-8 mx-auto">
-      <h2 class="mt-5">SQL Injections you can try (EASY):</h2>
-      <p>Enter a username into the login field followed by ' or '1'='1</p>
-      <p>This will let you bypass the password and login as that user.</p>
-      <h2 class="mt-5">SQL Injections you can try (COMPLEX):</h2>
-      <p>Paste the following into the username field. An error will be thrown but the statement will still execute. This query will transfer the entire balance from account with username 'demo' to account 'hackerman'</p>
-      <p>
-        '; UPDATE bank_bankaccount
-        SET balance = balance + (SELECT balance FROM bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo'))
-        WHERE owner_id = (SELECT id FROM auth_user WHERE username='hackerman');
-
-        INSERT INTO bank_transaction (bank_account_id, amount, note, type, transaction_date)
-        VALUES (
-          (SELECT id FROM bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='hackerman')),
-          (SELECT balance from bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo')),
-          'All of demo users money!',
-          'Deposit',
-          '0'
-        );
-
-        INSERT INTO bank_transaction (bank_account_id, amount, note, type, transaction_date)
-        VALUES (
-          (SELECT id FROM bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo')),
-          -1*(SELECT balance from bank_bankaccount WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo')),
-          'Youve been hacked by the infamous Hackerman!',
-          'Withdrawal',
-          '0'
-        );
-
-        UPDATE bank_bankaccount
-        SET balance = 0
-        WHERE owner_id = (SELECT id FROM auth_user WHERE username='demo'); 
-
-        SELECT * FROM auth_user WHERE username='fail
-      </p>
-    </div>
-  <div>
+  </div>
 </div>
-
 
 {% endif %}
 

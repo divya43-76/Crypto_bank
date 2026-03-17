@@ -1,0 +1,194 @@
+{% extends "bank/base.html" %}
+{% load static %}
+{% block content %}
+
+<!-- Welcome Section -->
+<div class="container mt-5">
+  {% if user.is_authenticated %}
+    <div class="alert alert-success text-center">
+      <h2>Welcome, {{ user.username }}!</h2>
+      <p>Explore cybersecurity demonstrations and banking features.</p>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center">
+      <h2>Welcome to Cybersecurity Demo Suite</h2>
+      <p>Learn about common security vulnerabilities through interactive demonstrations.</p>
+    </div>
+  {% endif %}
+
+  <!-- Feature Cards Grid -->
+  <div class="row mt-4">
+    <!-- SQL Injection Demos -->
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-danger">
+        <div class="card-header bg-danger text-white">
+          <h5 class="card-title mb-0">🔴 Vulnerable Login</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Experience SQL injection vulnerabilities in authentication. See how unsanitized inputs can bypass security.</p>
+          <p class="text-muted small">Demonstrates: SQL injection attacks and their prevention</p>
+          <a href="{% url 'login' %}" class="btn btn-danger">Try Vulnerable Login</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-success">
+        <div class="card-header bg-success text-white">
+          <h5 class="card-title mb-0">🛡️ Secure Login</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Learn secure authentication practices with parameterized queries and proper password hashing.</p>
+          <p class="text-muted small">Demonstrates: Secure coding practices and SQL injection prevention</p>
+          <a href="{% url 'secure_login' %}" class="btn btn-success">Try Secure Login</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory Attacks -->
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-warning">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="card-title mb-0">💥 Buffer Overflow Demo</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Simulate buffer overflow attacks that can corrupt memory and potentially execute arbitrary code.</p>
+          <p class="text-muted small">Simulates memory corruption via buffer overflow for learning purposes</p>
+          <a href="{% url 'buffer_overflow_demo' %}" class="btn btn-warning">Try Buffer Overflow</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-info">
+        <div class="card-header bg-info text-white">
+          <h5 class="card-title mb-0">🔍 Format String Attack</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Discover how format string vulnerabilities can leak sensitive memory contents to attackers.</p>
+          <p class="text-muted small">Simulates memory leak via format string vulnerabilities</p>
+          <a href="{% url 'format_string_demo' %}" class="btn btn-info">Try Format String</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Network Attacks -->
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-dark">
+        <div class="card-header bg-dark text-white">
+          <h5 class="card-title mb-0">🌐 ARP Poisoning Simulation</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Learn about man-in-the-middle attacks through ARP poisoning on local networks.</p>
+          <p class="text-muted small">Simulates ARP poisoning for educational purposes</p>
+          <a href="{% url 'arp_poisoning_demo' %}" class="btn btn-dark">Try ARP Poisoning</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- New: Port Scanner Demo -->
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-secondary">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="card-title mb-0">🔎 Port Scanner</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Scan common service ports on a target host to identify which ones are open.</p>
+          <p class="text-muted small">Demonstrates network scanning and reconnaissance techniques</p>
+          <a href="{% url 'port_scan' %}" class="btn btn-secondary">Launch Port Scanner</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banking Features (only for authenticated users) -->
+    {% if user.is_authenticated %}
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-primary">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">🏦 Banking Features</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Access your bank account, view transactions, and send money (with SQL injection vulnerabilities).</p>
+          <p class="text-muted small">Original banking application with intentional vulnerabilities</p>
+          <a href="{% url 'send' %}" class="btn btn-primary">Access Banking</a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Educational Footer -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="alert alert-warning">
+        <h5>⚠️ Educational Purpose Only</h5>
+        <p>This platform contains intentional security vulnerabilities for learning purposes. Never implement these patterns in production systems. Each demonstration includes explanations of proper security practices.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Account Management Section for Authenticated Users -->
+{% if user.is_authenticated and account %}
+<div class="container mt-5">
+  <hr class="my-5">
+  <div class="row">
+    <div class="col-md-6">
+      <h3>Bank Account Information</h3>
+      <p><strong>Account Number:</strong> {{ account.account_number }}</p>
+      <p><strong>Routing Number:</strong> {{ account.routing_number }}</p>
+      <p><strong>Current Balance:</strong> ${{ account.balance }}</p>
+    </div>
+    <div class="col-md-6">
+      <h3>Deposit or Withdraw Money</h3>
+      <form method="post" action="{% url 'home' %}">
+        {% csrf_token %}
+        <div class="form-group mb-3">
+          <label for="amount">Amount:</label>
+          <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" required>
+        </div>
+        <div class="form-group mb-3">
+          <label for="note">Note:</label>
+          <input type="text" class="form-control" id="note" name="note">
+        </div>
+        <div class="form-group mb-3">
+          <label for="type">Transaction Type:</label>
+          <select class="form-control" id="type" name="type" required>
+            <option value="Deposit">Deposit</option>
+            <option value="Withdrawal">Withdraw</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-12">
+      <h3>Transaction History</h3>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Amount</th>
+            <th>Transaction Type</th>
+            <th>Note</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for transaction in transactions %}
+          <tr>
+            <td>${{ transaction.amount }}</td>
+            <td>{{ transaction.type }}</td>
+            <td>{{ transaction.note }}</td>
+            <td>{{ transaction.transaction_date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock content %}

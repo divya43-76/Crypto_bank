@@ -1,0 +1,98 @@
+{% extends "bank/base.html" %}
+{% block content %}
+
+<div class="row">
+  <div class="col-md-10 offset-md-1 mt-5">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <h4>🌐 ARP Poisoning Simulation</h4>
+      </div>
+      <div class="card-body">
+        <p class="text-muted">This simulation demonstrates how ARP poisoning (also called ARP spoofing) allows man-in-the-middle attacks on local networks.</p>
+        
+        <div class="text-center mb-4">
+          <form method="post" class="d-inline">
+            {% csrf_token %}
+            {% if not attack_in_progress %}
+              <button type="submit" name="action" value="start_attack" class="btn btn-danger btn-lg">🚀 Start ARP Poisoning Attack</button>
+            {% else %}
+              <button type="submit" name="action" value="stop_attack" class="btn btn-success btn-lg">🛑 Stop Attack</button>
+            {% endif %}
+          </form>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <h5>Network Topology:</h5>
+            <div class="bg-light p-3 rounded">
+              <pre class="text-center">
+{{ network_diagram }}
+              </pre>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <h5>Attack Progress:</h5>
+            <div class="bg-light p-3 rounded">
+              {% if attack_steps %}
+                <ol>
+                  {% for step in attack_steps %}
+                    <li>{{ step }}</li>
+                  {% endfor %}
+                </ol>
+              {% else %}
+                <p class="text-muted">No attack in progress. Network operating normally.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        
+        {% if explanation %}
+          <div class="mt-4">
+            <div class="alert alert-{% if attack_in_progress %}danger{% else %}success{% endif %}">
+              <h5>{% if attack_in_progress %}🚨 Attack Active{% else %}✅ Attack Stopped{% endif %}</h5>
+              <p>{{ explanation }}</p>
+            </div>
+          </div>
+        {% endif %}
+        
+        <div class="mt-4">
+          <h6>How ARP Works (Normal Operation):</h6>
+          <div class="bg-light p-3 rounded">
+            <ol>
+              <li>Device A wants to send data to Device B</li>
+              <li>Device A broadcasts: "Who has IP 192.168.1.20? Tell 192.168.1.10"</li>
+              <li>Device B replies: "I have 192.168.1.20, my MAC is AA:BB:CC:DD:EE:FF"</li>
+              <li>Device A caches this mapping and sends traffic directly</li>
+            </ol>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <h6>ARP Poisoning Attack Flow:</h6>
+          <div class="bg-warning p-3 rounded">
+            <ol>
+              <li>Attacker enables IP forwarding on their machine</li>
+              <li>Attacker sends fake ARP replies to victim: "Router IP is at attacker's MAC"</li>
+              <li>Attacker sends fake ARP replies to router: "Victim IP is at attacker's MAC"</li>
+              <li>Both victim and router update their ARP caches with wrong mappings</li>
+              <li>All traffic flows through attacker (man-in-the-middle position)</li>
+              <li>Attacker can intercept, modify, or drop packets</li>
+            </ol>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <h6>OWASP Educational Notes:</h6>
+          <ul>
+            <li><strong>What is ARP Poisoning?</strong> An attack where a malicious actor sends falsified ARP messages over a local area network to link their MAC address with the IP address of another device.</li>
+            <li><strong>Why is it dangerous?</strong> Creates man-in-the-middle positions, allowing interception of sensitive data, session hijacking, or denial of service attacks.</li>
+            <li><strong>How to prevent it?</strong> Use ARP inspection/port security on switches, implement static ARP entries, use VPNs, monitor ARP traffic, and implement network segmentation.</li>
+            <li><strong>Detection:</strong> Look for duplicate MAC addresses, unusual ARP traffic patterns, or use tools like arpwatch to monitor ARP table changes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
