@@ -14,18 +14,39 @@
 
           <form method="post" class="mb-4">
             {% csrf_token %}
-            <div class="mb-3">
-              <label for="target" class="form-label">Enter Target IP:</label>
-              <input type="text" class="form-control" id="target" name="target" placeholder="e.g. 127.0.0.1 or example.com" required value="{{ target }}">
+            <div class="row gy-2">
+              <div class="col-md-6">
+                <label for="target" class="form-label">Target IP / Hostname:</label>
+                <input type="text" class="form-control" id="target" name="target" placeholder="e.g. 127.0.0.1 or example.com" required value="{{ target }}">
+              </div>
+              <div class="col-md-3">
+                <label for="start_port" class="form-label">Start Port:</label>
+                <input type="number" class="form-control" id="start_port" name="start_port" min="1" max="65535" value="{{ start_port }}">
+              </div>
+              <div class="col-md-3">
+                <label for="end_port" class="form-label">End Port:</label>
+                <input type="number" class="form-control" id="end_port" name="end_port" min="1" max="65535" value="{{ end_port }}">
+              </div>
+              <div class="col-md-3">
+                <label for="timeout" class="form-label">Timeout (s):</label>
+                <input type="number" class="form-control" step="0.1" min="0.1" id="timeout" name="timeout" value="{{ timeout }}">
+              </div>
+              <div class="col-md-12 pt-2">
+                <button type="submit" class="btn btn-primary">Scan</button>
+              </div>
             </div>
-            <button type="submit" class="btn btn-primary">Scan</button>
           </form>
+
+          {% if status %}
+            <div class="alert alert-info">{{ status }}</div>
+          {% endif %}
 
           {% if target %}
             <h5>Results for {{ target }}</h5>
+            <p class="mb-1">Open: {{ open_ports|length }} | Closed: {{ closed_ports|length }}</p>
 
             {% if open_ports %}
-              <ul class="list-group mt-3">
+              <ul class="list-group mt-2">
                 {% for port in open_ports %}
                   <li class="list-group-item d-flex justify-content-between align-items-center">
                     Port {{ port }}
@@ -34,7 +55,7 @@
                 {% endfor %}
               </ul>
             {% else %}
-              <div class="alert alert-warning mt-3">No open ports were detected on {{ target }} (or the host could not be reached).</div>
+              <div class="alert alert-warning mt-3">No open ports were detected on {{ target }} in the selected range.</div>
             {% endif %}
           {% endif %}
 

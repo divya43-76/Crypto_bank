@@ -100,6 +100,21 @@
       </div>
     </div>
 
+    <!-- Fuzz Testing -->
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 border-primary">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">🐛 Fuzz Testing</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text">Test input patterns for common vulnerabilities like SQLi, format strings, and overflow-like payload sizes.</p>
+          <p class="text-muted small">Demonstrates basic fuzzing concepts and input classification</p>
+          <a href="{% url 'fuzz_test' %}" class="btn btn-primary me-2">Fuzz Testing</a>
+          <a href="{% url 'auto_fuzz' %}" class="btn btn-outline-primary">Auto Fuzz</a>
+        </div>
+      </div>
+    </div>
+
     <!-- Banking Features (only for authenticated users) -->
     {% if user.is_authenticated %}
     <div class="col-md-6 col-lg-4 mb-4">

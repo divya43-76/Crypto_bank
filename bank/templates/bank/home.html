@@ -127,7 +127,20 @@
             </div>
           </div>
         </div>
-        
+
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+              <h5>🐛 Fuzz Testing</h5>
+            </div>
+            <div class="card-body">
+              <p>Automatically test input patterns for common vulnerabilities.</p>
+              <a href="{% url 'fuzz_test' %}" class="btn btn-secondary">Fuzz Testing</a>
+              <a href="{% url 'auto_fuzz' %}" class="btn btn-outline-secondary ms-2">Auto Fuzz</a>
+            </div>
+          </div>
+        </div>
+
         <div class="col-md-6 mb-4">
           <div class="card h-100">
             <div class="card-header bg-primary text-white">

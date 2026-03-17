@@ -18,6 +18,8 @@ urlpatterns = [
 
     # New Port Scanner demo
     path('portscan/', views.port_scan, name='port_scan'),
+    path('fuzz/', views.fuzz_test, name='fuzz_test'),
+    path('auto_fuzz/', views.auto_fuzz, name='auto_fuzz'),
 
     # Banking dashboard for authenticated users
     path('bank-dashboard/', views.bank_dashboard, name='bank_dashboard'),

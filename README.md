@@ -132,3 +132,10 @@ SELECT * FROM auth_user WHERE username='fail
 ## Final Notes
 
 This project was built in the span of 24 hours, so there is room left for improvement. While the vulnerability does work, the database design is not the best. The transaction table should not be a table that gets updated manually, but rather automatically when the bankaccount table gets modified. This would greatly simplify the complex example above and make the demo more realistic.
+
+## Added Toolkit Features
+
+- Fixed multithreaded, timeout-safe port scanner in Django demo (`bank/views.py`, `bank/templates/portscan.html`).
+- Added standalone CLI toolkit: `crypto_toolkit.py` for port scanning and encryption/decryption (Caesar, Vigenere, Rail Fence, Hill 2x2).
+- Added integrated bank security simulator menu: `bank_security_simulator.py`.
+- Improved input validation and error handling.

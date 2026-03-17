@@ -1,0 +1,48 @@
+{% extends "bank/base.html" %}
+{% load static %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Fuzz Testing Module</h3>
+        </div>
+        <div class="card-body">
+          <p>Enter input to simulate fuzz analysis for SQL injection, format string, and buffer overflow risk.</p>
+
+          <form method="post" class="mb-4">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="fuzz_input" class="form-label">Input</label>
+              <textarea id="fuzz_input" name="fuzz_input" rows="3" class="form-control" placeholder="E.g. admin' OR '1'='1"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Analyze Input</button>
+            <a href="{% url 'auto_fuzz' %}" class="btn btn-secondary ms-2">Auto Fuzz Testing</a>
+          </form>
+
+          {% if result %}
+            <div class="alert alert-info">
+              <strong>Result:</strong> {{ result }}
+            </div>
+          {% endif %}
+
+          {% if auto %}
+            <hr>
+            <h5>Auto Fuzz Results</h5>
+            <ul class="list-group">
+              {% for case, diagnosis in cases %}
+                <li class="list-group-item">
+                  <strong>{{ case }}</strong><br>
+                  <em>{{ diagnosis }}</em>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

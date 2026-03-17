@@ -1,5 +1,6 @@
 import socket
 import decimal
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib import messages
@@ -43,8 +44,12 @@ def home(request):
 
 
 def cyber_home(request):
-    """Landing page for the Cyber Security Demo (InsecureBank)."""
-    return render(request, 'bank/cyber_home.html')
+    """Entry point for the Cybersecurity Demo Suite.
+
+    Historically this rendered a separate landing page, but the canonical
+    experience is now the dashboard shown at the root route.
+    """
+    return redirect('home')
 
 
 def dashboard(request):
@@ -277,54 +282,135 @@ def arp_poisoning_demo(request):
 
 
 def port_scan(request):
-    """Port scanning demo feature."""
+    """Port scanning demo feature with threading and input validation."""
     open_ports = []
-    target = None
+    closed_ports = []
+    target = ""
+    status = ""
+    start_port = 1
+    end_port = 1024
+    timeout = 1.0
+
+    def scan_port(host: str, port_num: int, timeout_seconds: float) -> bool:
+        """Return True if the port is open."""
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(timeout_seconds)
+        try:
+            return sock.connect_ex((host, port_num)) == 0
+        finally:
+            sock.close()
 
     if request.method == "POST":
-        target = request.POST.get("target")
+        target = request.POST.get("target", "").strip()
+        try:
+            start_port = int(request.POST.get("start_port", "1"))
+            end_port = int(request.POST.get("end_port", "1024"))
+            timeout = float(request.POST.get("timeout", "1.0"))
+        except ValueError:
+            status = "Port range and timeout must be numeric."
+            return render(request, "portscan.html", {
+                "open_ports": open_ports,
+                "closed_ports": closed_ports,
+                "target": target,
+                "status": status,
+                "start_port": start_port,
+                "end_port": end_port,
+                "timeout": timeout,
+            })
 
-        ports = range(1, 9000)
-
-        for port in ports:
-            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(1)
-            try:
-                result = s.connect_ex((target, port))
-                if result == 0:
-                    open_ports.append(port)
-            except Exception:
-                # Ignore unreachable hosts or DNS errors
-                break
-            finally:
-                s.close()
-
-    return render(request, "portscan.html", {"open_ports": open_ports, "target": target})
-
-
-def bank_dashboard(request):
-    """Banking dashboard for authenticated users."""
-    if not request.user.is_authenticated:
-        return redirect('login')
-    
-    account = BankAccount.objects.get(owner=request.user)
-    transactions = Transaction.objects.filter(bank_account=account).order_by('-transaction_date')
-
-    if request.method == 'POST':
-        amount = decimal.Decimal(request.POST['amount'])
-        note = request.POST['note']
-        transaction_type = request.POST['type']
-        if transaction_type == 'Deposit':
-            account.balance += amount
-            transaction = Transaction(bank_account=account, amount=amount, note=note, type=transaction_type)
+        if not target:
+            status = "Please enter a valid target host or IP."
+        elif start_port < 1 or end_port < 1 or start_port > 65535 or end_port > 65535 or start_port > end_port:
+            status = "Port range must be between 1 and 65535 and start must be <= end."
+        elif timeout <= 0:
+            status = "Timeout must be positive."
         else:
-            account.balance -= amount
-            transaction = Transaction(bank_account=account, amount=-amount, note=note, type=transaction_type)
-        account.save()
-        transaction.save()
+            try:
+                resolved_host = socket.gethostbyname(target)
+                status = f"Resolved {target} → {resolved_host}. Scanning ports {start_port}-{end_port}..."
 
-    context = {
-        'account': account,
-        'transactions': transactions
-    }
-    return render(request, 'bank/bank_dashboard.html', context)
+                ports = list(range(start_port, end_port + 1))
+                max_workers = min(120, max(10, len(ports)))
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    future_map = {
+                        executor.submit(scan_port, resolved_host, port, timeout): port
+                        for port in ports
+                    }
+                    for future in as_completed(future_map):
+                        port_num = future_map[future]
+                        try:
+                            if future.result():
+                                open_ports.append(port_num)
+                            else:
+                                closed_ports.append(port_num)
+                        except Exception:
+                            closed_ports.append(port_num)
+
+                open_ports.sort()
+                closed_ports.sort()
+                status = f"Scan complete: {len(open_ports)} open, {len(closed_ports)} closed."
+            except socket.gaierror:
+                status = "Could not resolve target. Please enter a valid hostname or IP."
+            except Exception as exc:
+                status = f"Error during scan: {exc}" 
+
+    return render(request, "portscan.html", {
+        "open_ports": open_ports,
+        "closed_ports": closed_ports,
+        "target": target,
+        "status": status,
+        "start_port": start_port,
+        "end_port": end_port,
+        "timeout": timeout,
+    })
+
+
+def fuzz_test(request):
+    """Fuzz testing page that checks user input for vulnerabilities."""
+    input_text = ""
+    result = ""
+    if request.method == "POST":
+        input_text = request.POST.get("fuzz_input", "").strip()
+        if not input_text:
+            result = "Input cannot be empty."
+        else:
+            issues = []
+            lowered = input_text.lower()
+            if "'" in input_text or " or " in lowered or "--" in input_text:
+                issues.append("SQL injection pattern detected")
+            if "%x" in input_text or "%s" in input_text or "%p" in input_text:
+                issues.append("Format string pattern detected")
+            if len(input_text) > 20:
+                issues.append("Potential buffer overflow risk (length > 20)")
+            result = ", ".join(issues) if issues else "Safe Input"
+    return render(request, "bank/fuzz_testing.html", {
+        "input_text": input_text,
+        "result": result,
+    })
+
+
+def auto_fuzz(request):
+    """Auto fuzzing route that generates random test cases."""
+    import random
+    import string
+
+    def fuzz_classify(item: str) -> str:
+        lowered = item.lower()
+        if "'" in item or " or " in lowered or "--" in item:
+            return "SQL injection pattern detected"
+        if "%x" in item or "%s" in item or "%p" in item:
+            return "Format string pattern detected"
+        if len(item) > 20:
+            return "Potential buffer overflow risk (length > 20)"
+        return "Safe Input"
+
+    cases = []
+    for _ in range(8):
+        length = random.randint(5, 25)
+        candidate = ''.join(random.choice(string.ascii_letters + string.digits + "'% --xps") for _ in range(length))
+        cases.append((candidate, fuzz_classify(candidate)))
+
+    return render(request, "bank/fuzz_testing.html", {
+        "auto": True,
+        "cases": cases,
+    })
